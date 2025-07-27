@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, Clock, AlertTriangle } from "lucide-react";
+import { X, Clock, AlertTriangle, Lightbulb } from "lucide-react";
 import { useRequests } from "@/app/RequestsProvider";
 
 export default function Modal() {
@@ -41,14 +41,14 @@ export default function Modal() {
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
       <div className="bg-gray-900 rounded-lg border border-red-600 w-full max-w-md shadow-xl">
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-600">
+        <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-6 w-6 text-red-500" />
             <h3 className="text-xl font-semibold text-white">
@@ -80,14 +80,19 @@ export default function Modal() {
                 Time until you can try again:
               </span>
             </div>
-            <div className="text-3xl font-mono font-bold text-white bg-gray-800 rounded-lg p-4 border border-gray-600">
+            <div className="text-3xl font-mono font-bold text-white bg-gray-800 rounded-lg p-4 border border-gray-200">
               {formatTime(countdown)}
             </div>
           </div>
 
           {/* Helpful Tips */}
           <div className="bg-blue-900/30 border border-blue-600/50 rounded-lg p-4">
-            <h4 className="text-blue-200 font-medium mb-2">💡 Tips to avoid rate limits:</h4>
+            <div className="flex items-center gap-2 mb-2">
+              <Lightbulb className="h-4 w-4 text-blue-200" />
+              <h4 className="text-blue-200 font-medium">
+                Tips to avoid rate limits:
+              </h4>
+            </div>
             <ul className="text-blue-200/80 text-sm space-y-1">
               <li>• Wait between searches and requests</li>
               <li>• Avoid rapid clicking or refreshing</li>
