@@ -181,7 +181,7 @@ export default function WatchMovie() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <button
               onClick={() => router.back()}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors border border-gray-200 text-sm sm:text-base"
+              className="bg-gray-600 hover:bg-gray-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors border border-gray-600 text-sm sm:text-base"
             >
               Go Back
             </button>
@@ -224,7 +224,7 @@ export default function WatchMovie() {
             <div className="text-center px-4">
               <button
                 onClick={handlePlayPause}
-                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 bg-white/20 rounded-full flex items-center justify-center mb-4 sm:mb-6 mx-auto backdrop-blur-sm border border-gray-200 hover:bg-white/30 transition-colors touch-manipulation"
+                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 bg-white/20 rounded-full flex items-center justify-center mb-4 sm:mb-6 mx-auto backdrop-blur-sm border border-gray-600 hover:bg-white/30 transition-colors touch-manipulation"
               >
                 <Play className="h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 text-white ml-1" />
               </button>
@@ -330,7 +330,7 @@ export default function WatchMovie() {
 
                   {/* Share Dropdown */}
                   {showShareDropdown && (
-                    <div className="absolute top-full mt-2 right-0 bg-gray-800 rounded-lg border border-gray-200 shadow-xl z-50 min-w-[200px] max-w-[280px] sm:min-w-[250px]">
+                    <div className="absolute top-full mt-2 right-0 bg-gray-800 rounded-lg border border-gray-600 shadow-xl z-50 min-w-[200px] max-w-[280px] sm:min-w-[250px]">
                       <div className="p-3 sm:p-4 space-y-3">
                         {/* Quick Actions */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -371,7 +371,7 @@ export default function WatchMovie() {
 
                         {/* IMDB Link */}
                         {movie.imdb_id && (
-                          <div className="border-t border-gray-200 pt-3">
+                          <div className="border-t border-gray-600 pt-3">
                             <a
                               href={`https://www.imdb.com/title/${movie.imdb_id}`}
                               target="_blank"
@@ -401,7 +401,7 @@ export default function WatchMovie() {
         {/* Movie Info Overlay (when paused) */}
         {!isPlaying && (
           <div className="absolute bottom-20 sm:bottom-24 left-4 right-4 sm:left-6 sm:right-6 z-20">
-            <div className="bg-black/60 backdrop-blur-sm rounded-lg p-4 sm:p-6 max-w-md border border-gray-200">
+            <div className="bg-black/60 backdrop-blur-sm rounded-lg p-4 sm:p-6 max-w-md border border-gray-600">
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
                 {movie.title}
               </h3>
@@ -422,7 +422,7 @@ export default function WatchMovie() {
                   {movie.genre_names.slice(0, 3).map((genre, index) => (
                     <span
                       key={index}
-                      className="px-2 py-1 bg-gray-700 text-gray-200 text-xs rounded border border-gray-200"
+                      className="px-2 py-1 bg-gray-700 text-gray-200 text-xs rounded border border-gray-600"
                     >
                       {genre}
                     </span>
@@ -436,7 +436,7 @@ export default function WatchMovie() {
         {/* Disclaimer Modal */}
         {showModal && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-            <div className="bg-gray-800 rounded-lg p-6 sm:p-8 max-w-md mx-auto border border-gray-200 w-full">
+            <div className="bg-gray-800 rounded-lg p-6 sm:p-8 max-w-md mx-auto border border-gray-600 w-full">
               <div className="text-center">
                 <Film className="h-12 w-12 sm:h-16 sm:w-16 text-gray-400 mx-auto mb-4" />
                 <h2 className="text-xl sm:text-2xl font-bold text-white mb-4">
@@ -450,7 +450,7 @@ export default function WatchMovie() {
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <button
                     onClick={() => setShowModal(false)}
-                    className="bg-gray-600 hover:bg-gray-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors border border-gray-200 text-sm sm:text-base touch-manipulation"
+                    className="bg-gray-600 hover:bg-gray-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors border border-gray-600 text-sm sm:text-base touch-manipulation"
                   >
                     <X className="h-4 w-4 inline mr-2" />
                     Close
