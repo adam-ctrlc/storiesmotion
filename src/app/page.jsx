@@ -11,6 +11,8 @@ import {
   Star,
   Clock,
   Film,
+  Info,
+  User,
 } from "lucide-react";
 import Card from "../components/Card";
 import Link from "next/link";
@@ -23,6 +25,15 @@ export default function page() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isSearchMode, setIsSearchMode] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     const fetchMovies = async () => {
@@ -102,159 +113,12 @@ export default function page() {
   // Auto-play carousel
   useEffect(() => {
     if (!isSearchMode && featuredMovies.length > 0) {
-      const interval = setInterval(nextSlide, 5000);
+      const interval = setInterval(nextSlide, 8000);
       return () => clearInterval(interval);
     }
   }, [isSearchMode, featuredMovies.length, nextSlide]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-900">
-        {/* Header with Search - Loading State */}
-        <header className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              <div className="flex items-center">
-                <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white">
-                  Stories in Motion
-                </h1>
-              </div>
 
-              {/* Navigation - Loading */}
-              <nav className="hidden lg:flex space-x-8">
-                <div className="h-4 w-12 bg-gray-700 rounded animate-pulse"></div>
-                <div className="h-4 w-16 bg-gray-700 rounded animate-pulse"></div>
-                <div className="h-4 w-20 bg-gray-700 rounded animate-pulse"></div>
-                <div className="h-4 w-20 bg-gray-700 rounded animate-pulse"></div>
-              </nav>
-
-              {/* Search Bar - Loading */}
-              <div className="flex items-center gap-2 sm:gap-4">
-                <div className="flex gap-1 sm:gap-2">
-                  <div className="w-32 sm:w-48 md:w-64 h-8 bg-gray-800 rounded-md animate-pulse"></div>
-                  <div className="w-8 sm:w-10 h-8 bg-gray-700 rounded-md animate-pulse"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        {/* Hero Section - Loading */}
-        <section className="relative min-h-screen flex items-center bg-gray-800 animate-pulse">
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <div className="h-20 bg-gray-700 rounded mb-4 animate-pulse"></div>
-              <div className="h-6 bg-gray-700 rounded mb-2 animate-pulse"></div>
-              <div className="h-6 bg-gray-700 rounded w-3/4 mb-2 animate-pulse"></div>
-              <div className="h-6 bg-gray-700 rounded w-1/2 mb-6 animate-pulse"></div>
-              <div className="flex items-center gap-4 mb-8">
-                <div className="h-6 w-20 bg-gray-700 rounded animate-pulse"></div>
-                <div className="h-6 w-16 bg-gray-700 rounded animate-pulse"></div>
-                <div className="h-6 w-20 bg-gray-700 rounded animate-pulse"></div>
-              </div>
-              <div className="flex gap-4">
-                <div className="h-12 w-32 bg-gray-600 rounded-lg animate-pulse"></div>
-                <div className="h-12 w-32 bg-gray-700 rounded-lg animate-pulse"></div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 1: Trending Now - Loading */}
-        <section className="bg-gray-900 py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="text-8xl font-black text-gray-800 leading-none animate-pulse">
-                1
-              </span>
-              <div className="h-10 w-60 bg-gray-800 rounded animate-pulse"></div>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-              {Array.from({ length: 12 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="bg-gray-800 rounded-lg overflow-hidden animate-pulse"
-                >
-                  <div className="aspect-[2/3] bg-gray-700"></div>
-                  <div className="p-4">
-                    <div className="h-5 bg-gray-700 rounded mb-2"></div>
-                    <div className="h-4 bg-gray-700 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-700 rounded w-1/2 mb-3"></div>
-                    <div className="h-3 bg-gray-700 rounded mb-3"></div>
-                    <div className="flex gap-1 mb-3">
-                      <div className="h-5 w-12 bg-gray-700 rounded-full"></div>
-                      <div className="h-5 w-12 bg-gray-700 rounded-full"></div>
-                    </div>
-                    <div className="h-8 bg-gray-700 rounded"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: Popular Movies - Loading */}
-        <section className="bg-gray-900 py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="text-8xl font-black text-gray-800 leading-none animate-pulse">
-                2
-              </span>
-              <div className="h-10 w-72 bg-gray-800 rounded animate-pulse"></div>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-              {Array.from({ length: 12 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="bg-gray-800 rounded-lg overflow-hidden animate-pulse"
-                >
-                  <div className="aspect-[2/3] bg-gray-700"></div>
-                  <div className="p-4">
-                    <div className="h-5 bg-gray-700 rounded mb-2"></div>
-                    <div className="h-4 bg-gray-700 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-700 rounded w-1/2 mb-3"></div>
-                    <div className="h-3 bg-gray-700 rounded mb-3"></div>
-                    <div className="flex gap-1 mb-3">
-                      <div className="h-5 w-12 bg-gray-700 rounded-full"></div>
-                      <div className="h-5 w-12 bg-gray-700 rounded-full"></div>
-                    </div>
-                    <div className="h-8 bg-gray-700 rounded"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Section 3: New Releases - Loading */}
-        <section className="bg-gray-900 py-16 pb-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="text-8xl font-black text-gray-800 leading-none animate-pulse">
-                3
-              </span>
-              <div className="h-10 w-64 bg-gray-800 rounded animate-pulse"></div>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {Array.from({ length: 12 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="bg-gray-800 rounded-lg overflow-hidden animate-pulse h-80"
-                >
-                  <div className="aspect-[2/3] bg-gray-700"></div>
-                  <div className="p-3 h-20 flex flex-col justify-between">
-                    <div className="h-4 bg-gray-700 rounded"></div>
-                    <div className="h-3 bg-gray-700 rounded w-1/2"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
 
   const currentFeaturedMovie =
     featuredMovies.length > 0
@@ -262,70 +126,71 @@ export default function page() {
       : null;
 
   return (
-    <div className="min-h-screen bg-gray-900">
-      {/* Header with Search */}
-      <header className="absolute top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/80 to-transparent">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-white">
-                Stories in Motion
-              </h1>
+    <div className="min-h-screen bg-[#0a0a0a] text-white selection:bg-blue-500/30">
+      {/* Header */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled || isSearchMode
+          ? "bg-black/80 backdrop-blur-md border-b border-white/5 py-3"
+          : "bg-gradient-to-b from-black/80 to-transparent py-6"
+          }`}
+      >
+        <div className="max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-12">
+              <Link href="/" className="group">
+                <h1 className="text-2xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600 group-hover:from-blue-300 group-hover:to-purple-500 transition-all">
+                  Stories<span className="font-light text-white">Motion</span>
+                </h1>
+              </Link>
+
+              {/* Navigation */}
+              <nav className="hidden lg:flex items-center gap-8">
+                {["Home", "Movies", "TV Shows", "New & Popular", "My List"].map(
+                  (item) => (
+                    <a
+                      key={item}
+                      href="#"
+                      className="text-sm font-medium text-gray-300 hover:text-white transition-colors relative group"
+                    >
+                      {item}
+                      <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-500 transition-all group-hover:w-full" />
+                    </a>
+                  )
+                )}
+              </nav>
             </div>
 
-            {/* Navigation */}
-            <nav className="hidden lg:flex space-x-8">
-              <a
-                href="#"
-                className="text-white hover:text-gray-300 font-medium"
-              >
-                Home
-              </a>
-              <a
-                href="#"
-                className="text-white hover:text-gray-300 font-medium"
-              >
-                Movies
-              </a>
-              <a
-                href="#"
-                className="text-white hover:text-gray-300 font-medium"
-              >
-                TV Shows
-              </a>
-              <a
-                href="#"
-                className="text-white hover:text-gray-300 font-medium"
-              >
-                Watchlist
-              </a>
-            </nav>
-
-            {/* Search Bar */}
-            <div className="flex items-center gap-2 sm:gap-4">
-              <div className="flex gap-1 sm:gap-2">
-                <div className="relative">
-                  <Search className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            {/* Search & Actions */}
+            <div className="flex items-center gap-6">
+              <div className={`relative transition-all duration-300 ${searching ? "w-72" : "w-64"}`}>
+                <div className="relative group">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4 group-focus-within:text-blue-500 transition-colors" />
                   <input
                     type="text"
-                    placeholder="Search..."
+                    placeholder="Search titles, people, genres..."
                     value={searchTerm}
                     onChange={handleInputChange}
                     onKeyPress={handleKeyPress}
-                    className="w-32 sm:w-48 md:w-64 pl-7 sm:pl-9 pr-2 sm:pr-4 py-2 rounded-md bg-gray-800/80 border border-gray-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-white placeholder-gray-400 text-xs sm:text-sm"
+                    className="w-full pl-10 pr-4 py-2 rounded-full bg-white/10 border border-white/10 focus:bg-black/50 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm text-white placeholder-gray-400 transition-all"
                   />
-                </div>
-                <button
-                  onClick={handleSearch}
-                  disabled={searching || searchTerm.length < 3}
-                  className="px-2 sm:px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white rounded-md transition-colors duration-200 font-medium flex items-center gap-1"
-                >
-                  {searching ? (
-                    <Loader className="animate-spin h-4 w-4" />
-                  ) : (
-                    <Search className="h-4 w-4" />
+                  {searchTerm && (
+                    <button
+                      onClick={handleSearch}
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 p-1 hover:bg-white/10 rounded-full transition-colors"
+                    >
+                      {searching ? (
+                        <Loader className="animate-spin h-3 w-3 text-blue-500" />
+                      ) : (
+                        <div className="h-3 w-3 bg-blue-500 rounded-full" />
+                      )}
+                    </button>
                   )}
-                </button>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center cursor-pointer hover:bg-white/20 transition-all border border-white/5">
+                  <User className="h-4 w-4 text-white" />
+                </div>
               </div>
             </div>
           </div>
@@ -333,243 +198,174 @@ export default function page() {
       </header>
 
       {/* Hero Section */}
-      {!isSearchMode &&
-        (featuredMovies.length > 0 ? (
-          <section className="relative min-h-screen flex items-center overflow-hidden">
-            {/* Carousel Slides */}
-            <div className="absolute inset-0">
+      {!isSearchMode && featuredMovies.length > 0 && (
+        <section className="relative h-screen w-full overflow-hidden">
+          {/* Background Image with Fade */}
+          <div className="absolute inset-0">
+            {featuredMovies.map((movie, index) => (
               <div
-                className="flex transition-transform duration-500 ease-in-out h-full"
-                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+                key={movie.id}
+                className={`absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? "opacity-100" : "opacity-0"
+                  }`}
               >
-                {featuredMovies.map((movie, index) => (
-                  <div
-                    key={movie.id}
-                    className="w-full h-full flex-shrink-0 relative"
-                  >
-                    {movie.posterLarge ? (
-                      <img
-                        src={movie.posterLarge}
-                        alt={movie.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : movie.image_url || movie.poster ? (
-                      <img
-                        src={movie.image_url || movie.poster}
-                        alt={movie.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gray-800 flex items-center justify-center">
-                        <Film className="h-32 w-32 text-gray-600" />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
-
-            {/* Navigation Arrows */}
-            <button
-              onClick={prevSlide}
-              className="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white p-2 sm:p-3 rounded-full transition-colors"
-            >
-              <ChevronLeft className="h-4 w-4 sm:h-6 sm:w-6" />
-            </button>
-            <button
-              onClick={nextSlide}
-              className="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 text-white p-2 sm:p-3 rounded-full transition-colors"
-            >
-              <ChevronRight className="h-4 w-4 sm:h-6 sm:w-6" />
-            </button>
-
-            {/* Content */}
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-2xl">
-                <h2 className="text-2xl sm:text-3xl md:text-5xl lg:text-7xl font-bold text-white mb-2 sm:mb-4">
-                  {currentFeaturedMovie.title}
-                </h2>
-                {currentFeaturedMovie.plot_overview && (
-                  <p className="text-sm sm:text-base lg:text-lg text-gray-200 mb-4 sm:mb-6 leading-relaxed">
-                    {currentFeaturedMovie.plot_overview.length > 150
-                      ? currentFeaturedMovie.plot_overview.substring(0, 150) + "..."
-                      : currentFeaturedMovie.plot_overview}
-                  </p>
+                {movie.posterLarge || movie.image_url || movie.poster ? (
+                  <img
+                    src={movie.posterLarge || movie.image_url || movie.poster}
+                    alt={movie.title}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gray-900" />
                 )}
-                <div className="flex flex-wrap items-center gap-2 sm:gap-4 mb-4 sm:mb-8">
-                  {currentFeaturedMovie.imdb_rating && (
-                    <span className="flex items-center gap-1 sm:gap-2 text-white">
-                      <Star className="h-4 w-4 sm:h-5 sm:w-5 fill-yellow-400 text-yellow-400" />
-                      <span className="text-lg sm:text-xl font-semibold">
-                        {currentFeaturedMovie.imdb_rating}
-                      </span>
-                    </span>
-                  )}
-                  {currentFeaturedMovie.year && (
-                    <span className="text-gray-300 text-sm sm:text-lg">
-                      {currentFeaturedMovie.year}
-                    </span>
-                  )}
-                  {currentFeaturedMovie.runtime_minutes && (
-                    <span className="flex items-center gap-1 sm:gap-2 text-gray-300">
-                      <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
-                      <span className="text-sm sm:text-base">{currentFeaturedMovie.runtime_minutes}m</span>
+                {/* Gradient Overlays */}
+                <div className="absolute inset-0 bg-gradient-to-r from-black via-black/50 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
+              </div>
+            ))}
+          </div>
+
+          {/* Content */}
+          <div className="relative z-10 h-full flex items-center">
+            <div className="max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 w-full">
+              <div className="max-w-2xl space-y-6 pt-20">
+                <div className="flex items-center gap-3 animate-fade-in">
+                  <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded text-xs font-semibold uppercase tracking-wider">
+                    Featured
+                  </span>
+                  {currentFeaturedMovie?.imdb_rating && (
+                    <span className="flex items-center gap-1 text-yellow-400 text-sm font-medium">
+                      <Star className="h-3 w-3 fill-current" />
+                      {currentFeaturedMovie.imdb_rating} IMDB
                     </span>
                   )}
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2 sm:gap-4">
-                  <Link href={`/movie/${currentFeaturedMovie.id}/watch`}>
-                    <button className="w-full sm:w-auto bg-white text-black px-4 sm:px-8 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-lg hover:bg-gray-200 transition-colors flex items-center justify-center gap-2">
-                      <Play className="h-4 w-4 sm:h-6 sm:w-6" />
-                      Play
+
+                <h1 className="text-5xl sm:text-7xl font-black text-white leading-tight tracking-tight text-shadow-lg">
+                  {currentFeaturedMovie?.title}
+                </h1>
+
+                <p className="text-lg text-gray-200 line-clamp-3 leading-relaxed max-w-xl text-shadow">
+                  {currentFeaturedMovie?.plot_overview}
+                </p>
+
+                <div className="flex items-center gap-4 pt-4">
+                  <Link href={`/movie/${currentFeaturedMovie?.id}/watch`}>
+                    <button className="bg-white text-black px-8 py-4 rounded-xl font-bold text-lg hover:bg-gray-200 transition-all transform hover:scale-105 flex items-center gap-3">
+                      <Play className="h-6 w-6 fill-current" />
+                      Play Now
                     </button>
                   </Link>
-                  <Link href={`/movie/${currentFeaturedMovie.id}`}>
-                    <button className="w-full sm:w-auto bg-gray-600/80 text-white px-4 sm:px-8 py-2 sm:py-3 rounded-lg font-semibold text-sm sm:text-lg hover:bg-gray-600 transition-colors flex items-center justify-center gap-2">
+                  <Link href={`/movie/${currentFeaturedMovie?.id}`}>
+                    <button className="bg-white/20 backdrop-blur-md text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/30 transition-all flex items-center gap-3">
+                      <Info className="h-6 w-6" />
                       More Info
                     </button>
                   </Link>
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Carousel Indicators */}
-            <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 flex gap-2">
-              {featuredMovies.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentSlide(index)}
-                  className={`w-3 h-3 rounded-full transition-colors ${
-                    index === currentSlide
-                      ? "bg-white"
-                      : "bg-white/50 hover:bg-white/70"
+          {/* Carousel Indicators */}
+          <div className="absolute bottom-12 right-12 z-20 flex gap-3">
+            {featuredMovies.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentSlide(index)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${index === currentSlide ? "w-8 bg-white" : "w-4 bg-white/30 hover:bg-white/50"
                   }`}
-                />
-              ))}
-            </div>
-          </section>
-        ) : (
-          <section className="relative min-h-screen flex items-center bg-gray-800 animate-pulse">
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-              <div className="w-96 h-20 bg-gray-700 rounded mb-4 mx-auto animate-pulse"></div>
-              <div className="w-64 h-6 bg-gray-700 rounded mx-auto animate-pulse"></div>
-            </div>
-          </section>
-        ))}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-      {/* Search Results Header */}
-      {isSearchMode && (
-        <section className="bg-gray-900 pt-20 pb-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <p className="text-gray-300">
-              You searched for:{" "}
-              <span className="font-semibold text-white">"{searchTerm}"</span>
-            </p>
+      {/* Main Content */}
+      <main className={`relative z-20 ${!isSearchMode && featuredMovies.length > 0 ? "-mt-32" : "pt-32"} pb-20 px-4 sm:px-8 lg:px-12 max-w-[1920px] mx-auto space-y-16`}>
+
+        {/* Search Results */}
+        {isSearchMode && (
+          <section>
+            <div className="flex items-end gap-4 mb-8 border-b border-white/10 pb-4">
+              <h2 className="text-3xl font-bold text-white">Search Results</h2>
+              <p className="text-gray-400 pb-1">
+                for "{searchTerm}" ({searchResults.length})
+              </p>
+            </div>
+
             {searchResults.length > 0 ? (
-              <p className="text-gray-400 text-sm mt-1">
-                {searchResults.length} result
-                {searchResults.length !== 1 ? "s" : ""} found
-              </p>
-            ) : (
-              <p className="text-gray-400 text-sm mt-1">No results found</p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* Section 1: Trending Now */}
-      <section className={`bg-gray-900 ${isSearchMode ? "py-8" : "py-16"}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-            {!isSearchMode && (
-              <span className="text-4xl sm:text-6xl md:text-8xl font-black text-white leading-none">
-                1
-              </span>
-            )}
-            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white">
-              {isSearchMode ? "Search Results" : "Trending Now"}
-            </h2>
-          </div>
-          {searching ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-              {Array.from({ length: 12 }).map((_, index) => (
-                <div
-                  key={`skeleton-${index}`}
-                  className="bg-gray-800 rounded-lg overflow-hidden animate-pulse"
-                >
-                  <div className="aspect-[2/3] bg-gray-700"></div>
-                  <div className="p-3">
-                    <div className="h-4 bg-gray-700 rounded mb-2"></div>
-                    <div className="h-3 bg-gray-700 rounded w-3/4"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : displayMovies.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-              {displayMovies
-                .slice(0, Math.min(12, displayMovies.length))
-                .map((movie) => (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+                {searchResults.map((movie) => (
                   <Card key={movie.id} movie={movie} />
                 ))}
-            </div>
-          ) : isSearchMode ? (
-            <div className="text-center py-16">
-              <div className="text-gray-400 text-lg mb-4">
-                <Film className="h-16 w-16 mx-auto mb-4 text-gray-600" />
-                No movies found for "{searchTerm}"
               </div>
-              <p className="text-gray-500 text-sm">
-                Try searching with different keywords or check your spelling
-              </p>
-            </div>
-          ) : null}
-        </div>
-      </section>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-32 text-gray-500">
+                <Search className="h-16 w-16 mb-4 opacity-20" />
+                <p className="text-xl">No results found</p>
+              </div>
+            )}
+          </section>
+        )}
 
-      {/* Section 2: Popular Movies */}
-      {!isSearchMode && displayMovies.length > 12 && (
-        <section className="bg-gray-900 py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-              <span className="text-4xl sm:text-6xl md:text-8xl font-black text-white leading-none">
-                2
-              </span>
-              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white">Popular Movies</h2>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-              {displayMovies
-                .slice(6, Math.min(18, displayMovies.length))
-                .map((movie) => (
+        {!isSearchMode && (
+          <>
+            {/* Trending Section */}
+            <section>
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+                  <span className="w-1 h-8 bg-blue-500 rounded-full" />
+                  Trending Now
+                </h2>
+                <div className="flex gap-2">
+                  <button className="p-2 hover:bg-white/10 rounded-full transition-colors"><ChevronLeft className="h-5 w-5" /></button>
+                  <button className="p-2 hover:bg-white/10 rounded-full transition-colors"><ChevronRight className="h-5 w-5" /></button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+                {displayMovies.slice(0, 12).map((movie) => (
                   <Card key={movie.id} movie={movie} />
                 ))}
-            </div>
-          </div>
-        </section>
-      )}
+              </div>
+            </section>
 
-      {/* Section 3: New Releases */}
-      {!isSearchMode && displayMovies.length > 6 && (
-        <section className="bg-gray-900 py-16 pb-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-              <span className="text-4xl sm:text-6xl md:text-8xl font-black text-white leading-none">
-                3
-              </span>
-              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white">New Releases</h2>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {displayMovies.slice(12, displayMovies.length).map((movie) => (
-                <Card key={movie.id} movie={movie} variant="compact" />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+            {/* Popular Section */}
+            {displayMovies.length > 12 && (
+              <section>
+                <div className="flex items-center justify-between mb-8">
+                  <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+                    <span className="w-1 h-8 bg-purple-500 rounded-full" />
+                    Popular Movies
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+                  {displayMovies.slice(6, 18).map((movie) => (
+                    <Card key={movie.id} movie={movie} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* New Releases Section */}
+            {displayMovies.length > 12 && (
+              <section>
+                <div className="flex items-center justify-between mb-8">
+                  <h2 className="text-2xl font-bold text-white flex items-center gap-3">
+                    <span className="w-1 h-8 bg-green-500 rounded-full" />
+                    New Releases
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+                  {displayMovies.slice(12, 24).map((movie) => (
+                    <Card key={movie.id} movie={movie} variant="compact" />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </main>
     </div>
   );
 }
