@@ -1,4 +1,6 @@
 import { applySearchRateLimit } from "@/lib/rate-limit";
+import { fetchTitleDetails, watchmodeUrl } from "@/lib/watchmode";
+import { WATCHMODE } from "@/config";
 
 export async function GET(request) {
   const rateLimitResult = await applySearchRateLimit(request);
@@ -29,36 +31,28 @@ export async function GET(request) {
     }
 
     const res = await fetch(
-      `https://api.watchmode.com/v1/autocomplete-search/?apiKey=${
-        process.env.WATCH_MODE_API
-      }&search_value=${encodeURIComponent(query)}&search_type=1`
+      watchmodeUrl(WATCHMODE.endpoints.autocompleteSearch, {
+        search_value: query,
+        search_type: WATCHMODE.defaults.searchType,
+      }),
+      { next: { revalidate: 300 } } // cache identical searches 5m
     );
     const data = await res.json();
-    console.log("Search data:", data);
 
-    if (!data.success || !data.results || data.results.length === 0) {
+    // The autocomplete endpoint does not return a `success` flag — only check
+    // for actual results (the old `!data.success` check made every search fail).
+    if (!data.results || data.results.length === 0) {
       return Response.json({
         results: [],
         error: data.errorMessage || "No results found",
       });
     }
 
+    // autocomplete results carry an image_url; enrich with full details
+    // (poster/backdrop/rating) for consistent cards, falling back to that
+    // image_url if a details call fails.
     const searchResults = await Promise.all(
-      data.results.slice(0, 10).map(async (item) => {
-        try {
-          const detailRes = await fetch(
-            `https://api.watchmode.com/v1/title/${item.id}/details/?apiKey=${process.env.WATCH_MODE_API}`
-          );
-          const details = await detailRes.json();
-          return details;
-        } catch (error) {
-          console.error(
-            `Error fetching details for search result ${item.id}:`,
-            error
-          );
-          return item;
-        }
-      })
+      data.results.slice(0, 10).map((item) => fetchTitleDetails(item))
     );
 
     return Response.json({ results: searchResults });

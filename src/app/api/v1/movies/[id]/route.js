@@ -1,4 +1,6 @@
 import { applyMovieRateLimit } from "@/lib/rate-limit";
+import { watchmodeUrl } from "@/lib/watchmode";
+import { WATCHMODE } from "@/config";
 
 export async function GET(request, { params }) {
   const rateLimitResult = await applyMovieRateLimit(request);
@@ -23,22 +25,20 @@ export async function GET(request, { params }) {
   try {
     const { id } = await params;
 
-    const res = await fetch(
-      `https://api.watchmode.com/v1/title/${id}/details?apiKey=${process.env.WATCH_MODE_API}`
-    );
-    const data = await res.json();
-    console.log("Raw API data:", data);
-
-    let castCrew = null;
-    try {
-      const castCrewRes = await fetch(
-        `https://api.watchmode.com/v1/title/${id}/cast-crew/?apiKey=${process.env.WATCH_MODE_API}`
-      );
-      castCrew = await castCrewRes.json();
-      console.log("Cast/Crew data:", castCrew);
-    } catch (castCrewError) {
-      console.error("Error fetching cast/crew data:", castCrewError);
-    }
+    // Fetch details + cast/crew in parallel instead of sequentially.
+    const [data, castCrew] = await Promise.all([
+      fetch(watchmodeUrl(WATCHMODE.endpoints.titleDetails(id)), {
+        next: { revalidate: 86400 },
+      }).then((r) => r.json()),
+      fetch(watchmodeUrl(WATCHMODE.endpoints.titleCastCrew(id)), {
+        next: { revalidate: 86400 },
+      })
+        .then((r) => r.json())
+        .catch((castCrewError) => {
+          console.error("Error fetching cast/crew data:", castCrewError);
+          return null;
+        }),
+    ]);
 
     const transformedData = {
       id: data.id || data.tmdb_id,
@@ -73,8 +73,7 @@ export async function GET(request, { params }) {
               character: person.role,
               headshot:
                 person.headshot_url &&
-                person.headshot_url !==
-                  "https://cdn.watchmode.com/profiles/empty_headshot.jpg"
+                person.headshot_url !== WATCHMODE.emptyHeadshot
                   ? person.headshot_url
                   : null,
               order: person.order,
@@ -88,8 +87,7 @@ export async function GET(request, { params }) {
               job: person.role,
               headshot:
                 person.headshot_url &&
-                person.headshot_url !==
-                  "https://cdn.watchmode.com/profiles/empty_headshot.jpg"
+                person.headshot_url !== WATCHMODE.emptyHeadshot
                   ? person.headshot_url
                   : null,
               order: person.order,

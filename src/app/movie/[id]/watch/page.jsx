@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/lib/axios";
+import { api } from "@/lib/api";
 import {
   ArrowLeft,
   Play,
@@ -10,13 +10,33 @@ import {
   Volume2,
   VolumeX,
   Maximize,
-  Settings,
-  SkipBack,
-  SkipForward,
+  Minimize,
+  RotateCcw,
+  RotateCw,
+  Home,
   Film,
-  X,
 } from "lucide-react";
-import Link from "next/link";
+import { WatchSkeleton } from "@/components/Skeletons";
+import { STREAMING_SERVICES } from "@/config";
+
+/* ---------- helpers ---------- */
+
+const formatRuntime = (min) => {
+  if (!min) return null;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${h}h ${m}m`;
+};
+
+const formatClock = (totalSeconds) => {
+  if (!Number.isFinite(totalSeconds) || totalSeconds < 0) totalSeconds = 0;
+  const s = Math.floor(totalSeconds % 60);
+  const m = Math.floor((totalSeconds / 60) % 60);
+  const h = Math.floor(totalSeconds / 3600);
+  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+  const ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+};
 
 export default function WatchMovie() {
   const params = useParams();
@@ -29,7 +49,23 @@ export default function WatchMovie() {
   const [showControls, setShowControls] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const controlsTimeoutRef = useRef(null);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      containerRef.current?.requestFullscreen?.().catch(() => {});
+    }
+  };
 
   useEffect(() => {
     const fetchMovieDetails = async () => {
@@ -45,74 +81,77 @@ export default function WatchMovie() {
       }
     };
 
-    if (params.id) {
-      fetchMovieDetails();
-    }
+    if (params.id) fetchMovieDetails();
   }, [params.id]);
 
   useEffect(() => {
     const handleMouseMove = () => {
       setShowControls(true);
-      if (controlsTimeoutRef.current) {
-        clearTimeout(controlsTimeoutRef.current);
-      }
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
       controlsTimeoutRef.current = setTimeout(() => {
-        if (isPlaying) {
-          setShowControls(false);
-        }
+        if (isPlaying) setShowControls(false);
       }, 3000);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
-      if (controlsTimeoutRef.current) {
-        clearTimeout(controlsTimeoutRef.current);
-      }
+      if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     };
   }, [isPlaying]);
 
+  const totalSeconds = (movie?.runtime_minutes || 0) * 60;
+
   const handlePlayPause = () => {
-    if (!isPlaying) {
-      setShowModal(true);
-    } else {
-      setIsPlaying(false);
-    }
+    if (!isPlaying) setShowModal(true);
+    else setIsPlaying(false);
   };
 
-  const handleMute = () => {
-    setIsMuted(!isMuted);
-  };
+  const handleMute = () => setIsMuted(!isMuted);
 
   const handleProgressClick = (e) => {
-    const progressBar = e.currentTarget;
-    const clickPosition = e.nativeEvent.offsetX;
-    const progressBarWidth = progressBar.offsetWidth;
-    const newProgress = (clickPosition / progressBarWidth) * 100;
-    setProgress(newProgress);
+    const bar = e.currentTarget;
+    const newProgress = (e.nativeEvent.offsetX / bar.offsetWidth) * 100;
+    setProgress(Math.min(100, Math.max(0, newProgress)));
+  };
+
+  const seekBy = (seconds) => {
+    if (!totalSeconds) return;
+    const delta = (seconds / totalSeconds) * 100;
+    setProgress((p) => Math.min(100, Math.max(0, p + delta)));
   };
 
   if (loading) {
-    return <div className="min-h-screen bg-black" />;
+    return <WatchSkeleton />;
   }
 
   if (error || !movie) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-4">
-        <div className="text-center max-w-md">
-          <Film className="h-12 w-12 sm:h-16 sm:w-16 text-gray-600 mx-auto mb-4" />
-          <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">
+      <div className="flex min-h-screen items-center justify-center bg-black px-4">
+        <div className="w-full max-w-md rounded-3xl border border-white/5 bg-white/[0.03] p-10 text-center backdrop-blur-sm">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/20 to-purple-600/20 ring-1 ring-blue-500/30">
+            <Film className="h-9 w-9 text-blue-400" />
+          </div>
+          <h2 className="mb-2 text-2xl font-bold text-white">
             Movie Not Available
           </h2>
-          <p className="text-gray-400 mb-6 text-sm sm:text-base">
+          <p className="mb-8 text-gray-400">
             {error || "The requested movie could not be found."}
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
             <button
               onClick={() => router.back()}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-medium transition-colors border border-gray-600 text-sm sm:text-base"
+              className="flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-black transition-transform hover:scale-105"
             >
+              <ArrowLeft className="h-4 w-4" />
               Go Back
+            </button>
+            <button
+              onClick={() => router.push("/")}
+              className="flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              <Home className="h-4 w-4" />
+              Home
             </button>
           </div>
         </div>
@@ -120,168 +159,223 @@ export default function WatchMovie() {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-black overflow-hidden group">
-      {/* Video Player Container */}
-      <div className="relative w-full h-screen flex items-center justify-center bg-black">
+  const meta = [
+    movie.year ? String(movie.year) : null,
+    movie.genre_names?.[0],
+    formatRuntime(movie.runtime_minutes),
+  ].filter(Boolean);
 
-        {/* Background / Video Placeholder */}
-        <div className="absolute inset-0">
-          {movie.backdrop || movie.posterLarge || movie.poster ? (
-            <img
-              src={movie.backdrop || movie.posterLarge || movie.poster}
-              alt={movie.title}
-              className={`w-full h-full object-cover transition-opacity duration-700 ${isPlaying ? "opacity-20" : "opacity-40"}`}
-            />
-          ) : (
-            <div className="w-full h-full bg-gray-900" />
-          )}
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
+  const backdrop = movie.backdrop || movie.poster;
+
+  return (
+    <div
+      ref={containerRef}
+      className="group relative h-screen w-full overflow-hidden bg-black"
+    >
+      {/* Background */}
+      <div className="absolute inset-0">
+        {backdrop ? (
+          <img
+            src={backdrop}
+            alt={movie.title}
+            className={`h-full w-full object-cover transition-opacity duration-700 ${
+              isPlaying ? "opacity-30" : "opacity-50"
+            }`}
+          />
+        ) : (
+          <div className="h-full w-full bg-gray-900" />
+        )}
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40" />
+      </div>
+
+      {/* Controls overlay */}
+      <div
+        className={`absolute inset-0 z-30 flex flex-col justify-between transition-opacity duration-500 ${
+          showControls ? "opacity-100" : "cursor-none opacity-0"
+        }`}
+      >
+        {/* Top: back */}
+        <div className="p-5 sm:p-6">
+          <button
+            onClick={() => router.back()}
+            className="group/back flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10"
+            aria-label="Go back"
+          >
+            <ArrowLeft className="h-6 w-6 transition-transform group-hover/back:-translate-x-0.5" />
+          </button>
         </div>
 
-        {/* Play Button (Centered) */}
-        {!isPlaying && (
-          <button
-            onClick={handlePlayPause}
-            className="relative z-20 group/play"
-          >
-            <div className="w-24 h-24 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-white/20">
-              <Play className="h-10 w-10 text-white fill-white ml-1" />
-            </div>
-            <p className="text-white text-center mt-4 font-medium opacity-0 group-hover/play:opacity-100 transition-opacity duration-300">Play Movie</p>
-          </button>
-        )}
+        {/* Bottom: info + progress + controls */}
+        <div className="space-y-4 px-5 pb-5 sm:px-8 sm:pb-7">
+          {/* Title / meta / description */}
+          <div className="max-w-2xl space-y-1.5">
+            <h1 className="text-4xl font-black uppercase leading-none tracking-tight text-white text-shadow-lg sm:text-5xl">
+              {movie.title}
+            </h1>
+            {meta.length > 0 && (
+              <p className="text-sm font-medium text-gray-300">
+                {meta.join("  ·  ")}
+              </p>
+            )}
+            {movie.plot_overview && (
+              <p className="line-clamp-2 max-w-xl pt-1 text-sm leading-relaxed text-gray-400 text-shadow">
+                {movie.plot_overview}
+              </p>
+            )}
+          </div>
 
-        {/* Controls Overlay */}
-        <div
-          className={`absolute inset-0 z-30 flex flex-col justify-between transition-opacity duration-500 ${showControls ? "opacity-100" : "opacity-0 cursor-none"
-            }`}
-        >
-          {/* Top Bar */}
-          <div className="p-6 bg-gradient-to-b from-black/90 to-transparent">
-            <div className="flex items-center justify-between max-w-[1920px] mx-auto w-full">
-              <button
-                onClick={() => router.back()}
-                className="p-2 rounded-full hover:bg-white/10 transition-colors group"
+          {/* Progress bar */}
+          <div className="flex items-center gap-4">
+            <div
+              className="group/progress relative h-1.5 flex-1 cursor-pointer rounded-full bg-white/20"
+              onClick={handleProgressClick}
+            >
+              <div
+                className="absolute left-0 top-0 h-full rounded-full bg-blue-500"
+                style={{ width: `${progress}%` }}
               >
-                <ArrowLeft className="h-6 w-6 text-white group-hover:-translate-x-1 transition-transform" />
+                <div className="absolute right-0 top-1/2 h-3.5 w-3.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-blue-500 shadow-lg ring-2 ring-white" />
+              </div>
+            </div>
+            <span className="shrink-0 text-xs font-medium tabular-nums text-gray-300">
+              {formatClock((progress / 100) * totalSeconds)} /{" "}
+              {formatClock(totalSeconds)}
+            </span>
+          </div>
+
+          {/* Control bar */}
+          <div className="flex items-center justify-between">
+            {/* Left cluster */}
+            <div className="flex items-center gap-5 text-white">
+              <button
+                onClick={handlePlayPause}
+                className="transition-colors hover:text-blue-400"
+                aria-label={isPlaying ? "Pause" : "Play"}
+              >
+                {isPlaying ? (
+                  <Pause className="h-7 w-7 fill-current" />
+                ) : (
+                  <Play className="h-7 w-7 fill-current" />
+                )}
               </button>
 
-              <div className="text-center">
-                <h1 className="text-white font-bold text-lg tracking-wide">{movie.title}</h1>
-                {movie.year && <p className="text-gray-400 text-xs">{movie.year}</p>}
-              </div>
+              <button
+                onClick={() => seekBy(-10)}
+                className="relative text-white/90 transition-colors hover:text-white"
+                aria-label="Rewind 10 seconds"
+              >
+                <RotateCcw className="h-7 w-7" />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold">
+                  10
+                </span>
+              </button>
 
-              <div className="w-10" /> {/* Spacer for alignment */}
+              <button
+                onClick={() => seekBy(10)}
+                className="relative text-white/90 transition-colors hover:text-white"
+                aria-label="Forward 10 seconds"
+              >
+                <RotateCw className="h-7 w-7" />
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold">
+                  10
+                </span>
+              </button>
+
+              <button
+                onClick={handleMute}
+                className="text-white/90 transition-colors hover:text-white"
+                aria-label={isMuted ? "Unmute" : "Mute"}
+              >
+                {isMuted ? (
+                  <VolumeX className="h-6 w-6" />
+                ) : (
+                  <Volume2 className="h-6 w-6" />
+                )}
+              </button>
+            </div>
+
+            {/* Right cluster */}
+            <div className="flex items-center gap-4 text-white/80">
+              <button
+                onClick={toggleFullscreen}
+                className="transition-colors hover:text-white"
+                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+              >
+                {isFullscreen ? (
+                  <Minimize className="h-6 w-6" />
+                ) : (
+                  <Maximize className="h-6 w-6" />
+                )}
+              </button>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Bottom Controls */}
-          <div className="p-6 pb-8 bg-gradient-to-t from-black/90 via-black/60 to-transparent">
-            <div className="max-w-[1920px] mx-auto w-full space-y-4">
+      {/* Center play (before first play) */}
+      {!isPlaying && (
+        <button
+          onClick={handlePlayPause}
+          className="group/play absolute inset-0 z-20 flex items-center justify-center"
+          aria-label="Play movie"
+        >
+          <span className="flex h-20 w-20 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-white/20">
+            <Play className="ml-1 h-9 w-9 fill-white text-white" />
+          </span>
+        </button>
+      )}
 
-              {/* Progress Bar */}
-              <div
-                className="group/progress relative h-1.5 bg-white/20 rounded-full cursor-pointer"
-                onClick={handleProgressClick}
-              >
-                <div
-                  className="absolute top-0 left-0 h-full bg-blue-500 rounded-full"
-                  style={{ width: `${progress}%` }}
-                >
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover/progress:opacity-100 transition-opacity shadow-lg scale-0 group-hover/progress:scale-100 duration-200" />
-                </div>
-                <div className="absolute top-0 left-0 h-full w-full hover:bg-white/10 transition-colors rounded-full" />
+      {/* Demo modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-[#161616] p-6 shadow-2xl duration-200 animate-in fade-in zoom-in sm:p-8">
+            <div className="text-center">
+              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/20 to-purple-600/20 ring-1 ring-blue-500/30">
+                <Film className="h-8 w-8 text-blue-400" />
               </div>
-
-              {/* Control Buttons */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-6">
-                  <button onClick={handlePlayPause} className="text-white hover:text-blue-400 transition-colors">
-                    {isPlaying ? <Pause className="h-8 w-8 fill-current" /> : <Play className="h-8 w-8 fill-current" />}
-                  </button>
-
-                  <div className="flex items-center gap-4 text-white/80">
-                    <button className="hover:text-white transition-colors">
-                      <SkipBack className="h-6 w-6" />
-                    </button>
-                    <button className="hover:text-white transition-colors">
-                      <SkipForward className="h-6 w-6" />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-3 group/volume">
-                    <button onClick={handleMute} className="text-white hover:text-white/80 transition-colors">
-                      {isMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
-                    </button>
-                    <div className="w-0 overflow-hidden group-hover/volume:w-24 transition-all duration-300">
-                      <div className="h-1 bg-white/30 rounded-full w-20 ml-2 cursor-pointer">
-                        <div className="h-full bg-white rounded-full w-2/3" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <span className="text-sm font-medium text-gray-300 tabular-nums">
-                    24:15 / 1:45:30
-                  </span>
+              <h2 className="mb-4 text-2xl font-bold text-white">Demo Only</h2>
+              <p className="mb-6 leading-relaxed text-gray-300">
+                This is a portfolio project for demonstration purposes only. No
+                actual video content is available here.
+              </p>
+              <div className="mb-8 rounded-xl border border-white/5 bg-white/5 p-4">
+                <p className="mb-2 text-sm text-gray-400">
+                  Please watch legally on:
+                </p>
+                <div className="flex flex-wrap justify-center gap-3 text-sm font-medium text-white">
+                  {STREAMING_SERVICES.map((service) => (
+                    <span
+                      key={service.name}
+                      className="rounded-md px-3 py-1"
+                      style={{ backgroundColor: service.color }}
+                    >
+                      {service.name}
+                    </span>
+                  ))}
                 </div>
-
-                <div className="flex items-center gap-4">
-                  <button className="text-white/80 hover:text-white transition-colors p-2">
-                    <Settings className="h-6 w-6" />
-                  </button>
-                  <button className="text-white/80 hover:text-white transition-colors p-2">
-                    <Maximize className="h-6 w-6" />
-                  </button>
-                </div>
+              </div>
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    setIsPlaying(true);
+                  }}
+                  className="w-full rounded-full bg-white px-6 py-3 font-bold text-black transition-colors hover:bg-gray-200"
+                >
+                  I Understand, Continue Demo
+                </button>
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="py-2 text-sm text-gray-400 transition-colors hover:text-white"
+                >
+                  Cancel
+                </button>
               </div>
             </div>
           </div>
         </div>
-        {/* Disclaimer Modal */}
-        {showModal && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-[#1a1a1a] rounded-2xl p-6 sm:p-8 max-w-md mx-auto border border-white/10 w-full shadow-2xl transform scale-100 animate-in fade-in zoom-in duration-200">
-              <div className="text-center">
-                <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Film className="h-8 w-8 text-red-500" />
-                </div>
-                <h2 className="text-2xl font-bold text-white mb-4">
-                  Demo Only
-                </h2>
-                <p className="text-gray-300 mb-6 leading-relaxed">
-                  This is a portfolio project for demonstration purposes only. No actual video content is available here.
-                </p>
-                <div className="bg-white/5 rounded-xl p-4 mb-8 border border-white/5">
-                  <p className="text-sm text-gray-400 mb-2">Please watch legally on:</p>
-                  <div className="flex flex-wrap justify-center gap-3 text-sm font-medium text-white">
-                    <span className="px-3 py-1 bg-[#E50914] rounded-md">Netflix</span>
-                    <span className="px-3 py-1 bg-[#0063e5] rounded-md">Disney+</span>
-                    <span className="px-3 py-1 bg-[#00A8E1] rounded-md">Prime Video</span>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-3">
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setIsPlaying(true);
-                    }}
-                    className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors w-full"
-                  >
-                    I Understand, Continue Demo
-                  </button>
-                  <button
-                    onClick={() => setShowModal(false)}
-                    className="text-gray-400 hover:text-white py-2 transition-colors text-sm"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 }

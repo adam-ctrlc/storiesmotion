@@ -1,4 +1,6 @@
 import { applyGeneralRateLimit } from "@/lib/rate-limit";
+import { fetchTitleDetails, watchmodeUrl } from "@/lib/watchmode";
+import { WATCHMODE } from "@/config";
 
 export async function GET(request) {
   const rateLimitResult = await applyGeneralRateLimit(request);
@@ -22,49 +24,28 @@ export async function GET(request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const page = searchParams.get("page") || "1";
-    const limit = searchParams.get("limit") || "50";
-    const listId = searchParams.get("list_id") || "most_popular";
+    const page = searchParams.get("page") || WATCHMODE.defaults.page;
+    const limit = searchParams.get("limit") || WATCHMODE.defaults.limit;
+    const listId = searchParams.get("list_id") || WATCHMODE.defaults.listId;
 
     const res = await fetch(
-      `https://api.watchmode.com/v1/list-titles?apiKey=${process.env.WATCH_MODE_API}&list_id=${listId}&page=${page}&limit=${limit}`
+      watchmodeUrl(WATCHMODE.endpoints.listTitles, {
+        list_id: listId,
+        page,
+        limit,
+      }),
+      { next: { revalidate: 3600 } } // popular list — cache 1h
     );
     const data = await res.json();
-    console.log("Initial data:", data);
 
-    const detailLimit = Math.min(data.titles?.length || 0, 20);
+    // list-titles returns no images — enrich each title with its details
+    // (poster/backdrop/rating) using bounded concurrency + retries so a
+    // transient failure doesn't leave a card without a picture.
+    const detailLimit = Math.min(data.titles?.length || 0, 24);
     const moviesWithDetails = await Promise.all(
-      (data.titles || []).slice(0, detailLimit).map(async (movie) => {
-        try {
-          const detailUrl = `https://api.watchmode.com/v1/title/${movie.id}/details/?apiKey=${process.env.WATCH_MODE_API}`;
-          console.log(`Fetching details from: ${detailUrl}`);
-
-          const detailRes = await fetch(detailUrl, {
-            method: "GET",
-            headers: {
-              Accept: "application/json",
-              "User-Agent": "MovieApp/1.0",
-            },
-          });
-
-          console.log(`Response status for ${movie.id}: ${detailRes.status}`);
-
-          if (!detailRes.ok) {
-            console.log(
-              `Response not OK for ${movie.id}:`,
-              detailRes.statusText
-            );
-            return movie;
-          }
-
-          const details = await detailRes.json();
-          console.log(`Details for ${movie.title}:`, details);
-          return details;
-        } catch (error) {
-          console.error(`Error fetching details for movie ${movie.id}:`, error);
-          return movie;
-        }
-      })
+      (data.titles || []).slice(0, detailLimit).map((title) =>
+        fetchTitleDetails(title)
+      )
     );
 
     return Response.json({
