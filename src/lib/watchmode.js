@@ -21,9 +21,8 @@ export function watchmodeUrl(path, params = {}) {
  * list/search item. The Watchmode list and autocomplete endpoints don't return
  * images, so each title must be enriched via its details endpoint.
  *
- * Enrichment runs in parallel (Promise.all) for speed; the retries here are
- * what keep that burst reliable — a title that gets rate-limited (429) or hits
- * a transient 5xx is retried instead of falling back to an image-less item.
+ * A title that gets rate-limited (429) or hits a transient 5xx is retried
+ * instead of falling back to an image-less item.
  * Responses are also cached (revalidate), so repeated loads are instant.
  */
 export async function fetchTitleDetails(title, retries = 2) {
@@ -57,4 +56,21 @@ export async function fetchTitleDetails(title, retries = 2) {
     }
     return title;
   }
+}
+
+// Watchmode turns some requests away when a whole page of titles asks at once.
+const DETAILS_AT_ONCE = 6;
+
+/** Full details for a list of titles, a few at a time, in the same order. */
+export async function fetchAllDetails(titles) {
+  const results = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < titles.length) {
+      const i = next++;
+      results[i] = await fetchTitleDetails(titles[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: DETAILS_AT_ONCE }, worker));
+  return results;
 }

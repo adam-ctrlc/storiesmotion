@@ -39,7 +39,21 @@ async function request(path, { method = "GET", body, headers } = {}) {
   }
 }
 
+const CACHE_MS = 5 * 60 * 1000;
+const cache = new Map();
+
+/** Shares one request between callers and reuses its answer for five minutes. */
+function getCached(path) {
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
+  const promise = request(path);
+  cache.set(path, { at: Date.now(), promise });
+  promise.catch(() => cache.delete(path));
+  return promise;
+}
+
 export const api = {
+  getCached,
   get: (path, options) => request(path, { ...options, method: "GET" }),
   post: (path, body, options) =>
     request(path, { ...options, method: "POST", body }),

@@ -6,11 +6,12 @@ Browse popular titles, search, view rich detail pages with cast, crew, and an au
 
 ## Features
 
-- Home page with a featured hero carousel and horizontally scrolling rows (Top 10, Trending, Top Rated) with Movies and Series toggles
+- Home page with a full screen featured title that fades into the rows, a picker for five popular titles, a muted trailer, and scrolling rows (Trending, Top 10, Top Rated, genres), plus TV Shows and Movies views
+- Cards that enlarge on hover, and a wide details pop-up with tabs (More Like This, Cast, Trailer, Details) that opens over the page (`?title=` in the URL)
 - Live search backed by the Watchmode autocomplete API, with the query reflected in the URL (`?search=`) so results are shareable and survive a refresh
 - Movie and TV detail pages with a metadata strip, cast and crew, recommendations, and an autoplaying muted YouTube trailer as the cover
-- Demo watch player with custom controls (play, seek, mute, fullscreen). No real video is streamed
-- Persistent watchlist stored in the browser via localStorage
+- Demo watch player with play, seek, volume, playback speed, subtitles, brightness, a sleep timer, a next title button and tray, fullscreen, keyboard shortcuts and a pause screen with progress, Resume and Start Over. It is the native `<video>` element with custom controls, and every title plays the same free sample film
+- My List page, stored in the browser via localStorage
 - Skeleton loading states and route level `loading.jsx` files for fast perceived navigation
 - A native fetch API client with timeouts, plus server side response caching for snappy navigation
 
@@ -73,8 +74,7 @@ src/
     api/v1/
       movies/route.js          List popular titles, enriched with details
       movies/[id]/route.js     Single title details plus cast and crew
-      search/route.js          Autocomplete search, enriched with details
-    movie/[id]/
+      search/route.js          Autocomplete search, enriched with details    movie/[id]/
       page.jsx                 Detail page
       watch/page.jsx           Demo player
       loading.jsx              Route skeletons
@@ -82,12 +82,16 @@ src/
     layout.jsx                 Root layout
     loading.jsx                Home skeleton
     globals.css                Global styles and custom scrollbar
-  components/Skeletons.jsx     Loading skeletons
+  components/                  Shared pop-up (`Dialog.jsx`), header, billboard, rows and cards, hover preview, title details, skeletons
   config/index.js              Central config (API URLs, brand, share links)
   lib/
-    api.js                     Browser fetch client
+    api.js                     Browser fetch client with a five minute cache
+    catalog.js                 Popular titles, shared by the pages and the API
+    titles.js                  Title helpers and row building
+    use-my-list.js             My List hook
     watchmode.js               Watchmode URL builder and detail enrichment
     rate-limit.js              Per IP rate limiting for the API routes
+    sample-film.js             The film and subtitles the player uses
 ```
 
 ## API routes
@@ -97,9 +101,8 @@ All routes live under `/api/v1` and proxy the Watchmode API so the key stays on 
 - `GET /api/v1/movies` returns popular titles enriched with poster, backdrop, and rating
 - `GET /api/v1/movies/[id]` returns a single title with cast and crew
 - `GET /api/v1/search?q=term` returns search results
-
 ## Notes
 
-The watch page is a demo. It shows a notice and does not stream real video. Please watch titles legally on their official services.
+The watch page is a demo. It shows a notice once, and every title plays the same free film: Sintel, (c) Blender Foundation, www.sintel.org, licensed CC BY 3.0. The film is `public/film/sintel.mp4`, made smaller for the web, and its subtitles are in `public/subtitles`. Please watch titles legally on their official services.
 
 Catalog data is provided by the Watchmode API.

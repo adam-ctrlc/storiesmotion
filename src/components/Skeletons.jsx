@@ -1,22 +1,18 @@
+import WatchArtwork from "@/components/player/WatchArtwork";
+
 function Box({ className = "" }) {
-  return <div className={`animate-pulse rounded-lg bg-white/[0.06] ${className}`} />;
+  return <div className={`animate-pulse rounded-2xl bg-white/[0.08] ${className}`} />;
 }
 
-function RowSkeleton({ wide = false }) {
+const CARD = "aspect-video shrink-0 card-width";
+
+function RowSkeleton() {
   return (
-    <div className="space-y-4">
-      <Box className="h-7 w-48" />
-      <div className="flex gap-4 overflow-hidden">
+    <div className="space-y-3">
+      <Box className="h-6 w-44" />
+      <div className="flex gap-3 overflow-hidden">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="shrink-0 space-y-2">
-            <Box
-              className={
-                wide ? "h-[169px] w-[300px]" : "h-[255px] w-[150px] sm:w-[170px]"
-              }
-            />
-            <Box className="h-4 w-3/4" />
-            <Box className="h-3 w-1/2" />
-          </div>
+          <Box key={i} className={CARD} />
         ))}
       </div>
     </div>
@@ -25,27 +21,17 @@ function RowSkeleton({ wide = false }) {
 
 export function HomeSkeleton() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
-      <div className="relative h-[88vh] w-full overflow-hidden">
-        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-white/[0.05] via-white/[0.02] to-transparent" />
-        <div className="relative flex h-full items-end">
-          <div className="mx-auto w-full max-w-[1920px] px-4 pb-28 sm:px-8 lg:px-12">
-            <div className="max-w-2xl space-y-5">
-              <Box className="h-16 w-3/4" />
-              <Box className="h-5 w-1/3" />
-              <Box className="h-4 w-full max-w-xl" />
-              <Box className="h-4 w-2/3 max-w-md" />
-              <div className="flex gap-3 pt-2">
-                <Box className="h-12 w-32 rounded-full" />
-                <Box className="h-12 w-36 rounded-full" />
-              </div>
-            </div>
-          </div>
+    <div role="status" aria-label="Loading" className="min-h-screen bg-canvas">
+      <div className="hero relative bg-gradient-to-t from-canvas to-white/[0.05]">
+        <div className="hero-text gutter absolute inset-x-0 space-y-4">
+          <Box className="h-12 w-3/5 max-sm:mx-auto sm:h-16 sm:w-2/5" />
+          <Box className="h-4 w-1/3 max-sm:mx-auto sm:w-1/4" />
+          <Box className="h-[3.125rem] w-full !rounded-full sm:w-72" />
         </div>
       </div>
-      <div className="relative z-20 space-y-12 px-4 pb-24 pt-12 sm:px-8 lg:px-12">
+      <div className="hero-merge gutter relative space-y-10 pb-24">
         <RowSkeleton />
-        <RowSkeleton wide />
+        <RowSkeleton />
         <RowSkeleton />
       </div>
     </div>
@@ -54,49 +40,24 @@ export function HomeSkeleton() {
 
 export function MovieDetailSkeleton() {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
-      <div className="relative h-[92vh] w-full overflow-hidden">
-        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-white/[0.05] via-white/[0.02] to-transparent" />
-        <div className="relative flex h-full items-end">
-          <div className="mx-auto w-full max-w-[1920px] px-4 pb-28 sm:px-8 lg:px-12">
-            <div className="max-w-3xl space-y-5">
-              <Box className="h-16 w-2/3" />
-              <Box className="h-5 w-1/2" />
-              <Box className="h-4 w-full max-w-2xl" />
-              <Box className="h-4 w-3/4 max-w-xl" />
-              <div className="flex gap-3 pt-2">
-                <Box className="h-12 w-32 rounded-full" />
-                <Box className="h-12 w-12 rounded-full" />
-                <Box className="h-12 w-32 rounded-full" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="mx-auto max-w-[1920px] space-y-16 px-4 pb-24 pt-12 sm:px-8 lg:px-12">
-        <Box className="h-28 w-full rounded-2xl" />
-        <div className="space-y-5">
-          <Box className="h-7 w-40" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Box key={i} className="h-20 w-full rounded-xl" />
-            ))}
-          </div>
+    <div role="status" aria-label="Loading" className="min-h-screen bg-canvas">
+      <div className="mx-auto max-w-[1400px] overflow-hidden rounded-t-[1.75rem] bg-panel max-lg:mt-16 md:max-lg:mt-20 lg:mt-24 lg:w-[calc(100%-7rem)] lg:rounded-[2rem]">
+        <Box className="aspect-[4/3] w-full !rounded-none sm:aspect-auto sm:h-[min(56vh,520px)]" />
+        <div className="space-y-3 p-6 sm:p-10">
+          <Box className="h-5 w-1/3" />
+          <Box className="h-4 w-full" />
+          <Box className="h-4 w-2/3" />
         </div>
       </div>
     </div>
   );
 }
 
-export function SearchResultsSkeleton({ count = 14 }) {
+export function SearchResultsSkeleton({ count = 12 }) {
   return (
-    <div className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+    <div role="status" aria-label="Searching" className="title-grid">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="space-y-2">
-          <Box className="aspect-[2/3] w-full" />
-          <Box className="h-4 w-3/4" />
-          <Box className="h-3 w-1/2" />
-        </div>
+        <Box key={i} className="aspect-video w-full" />
       ))}
     </div>
   );
@@ -104,27 +65,13 @@ export function SearchResultsSkeleton({ count = 14 }) {
 
 export function WatchSkeleton() {
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-black">
-      <div className="absolute inset-0 animate-pulse bg-white/[0.03]" />
-      <div className="absolute inset-x-0 top-0 p-5 sm:p-6">
-        <Box className="h-10 w-10 rounded-full" />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 space-y-4 px-5 pb-7 sm:px-8">
-        <div className="max-w-2xl space-y-2">
-          <Box className="h-10 w-1/2" />
-          <Box className="h-4 w-1/3" />
-          <Box className="h-3 w-2/3" />
-        </div>
-        <Box className="h-1.5 w-full rounded-full" />
-        <div className="flex items-center justify-between">
-          <div className="flex gap-5">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Box key={i} className="h-7 w-7 rounded-full" />
-            ))}
-          </div>
-          <Box className="h-6 w-6 rounded-full" />
-        </div>
-      </div>
+    <div
+      role="status"
+      aria-label="Loading player"
+      className="relative h-dvh w-full overflow-hidden bg-black"
+    >
+      <WatchArtwork />
+      <div className="absolute inset-x-2 bottom-2 h-24 rounded-full bg-black/30 ring-1 ring-white/10 sm:inset-x-6 sm:bottom-6 sm:h-[6.6rem] short:inset-x-3 short:bottom-3 short:h-[5.9rem]" />
     </div>
   );
 }

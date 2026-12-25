@@ -1,6 +1,6 @@
 import { applyMovieRateLimit } from "@/lib/rate-limit";
 import { watchmodeUrl } from "@/lib/watchmode";
-import { WATCHMODE } from "@/config";
+import { CACHE_HEADERS, WATCHMODE } from "@/config";
 
 export async function GET(request, { params }) {
   const rateLimitResult = await applyMovieRateLimit(request);
@@ -95,7 +95,10 @@ export async function GET(request, { params }) {
         : [],
     };
 
-    return Response.json(transformedData);
+    return Response.json(
+      transformedData,
+      transformedData.title ? { headers: CACHE_HEADERS } : undefined
+    );
   } catch (error) {
     console.error("Error fetching movie details:", error);
     return Response.json(

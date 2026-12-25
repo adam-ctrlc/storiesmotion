@@ -1,59 +1,454 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+@theme {
+  --color-canvas: #0f0f13;
+  --color-panel: #19191f;
+  --color-raised: #26262e;
+  --color-brand: #e5202b;
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), Arial, Helvetica, sans-serif;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  color: #fff;
+  background: var(--color-canvas);
+  font-family: var(--font-figtree), Arial, Helvetica, sans-serif;
 }
 
-/* Custom scrollbar (themed) — does not affect .scrollbar-hide elements */
+/* The page behind an open title should not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* In the base layer so a component can opt out with outline-none. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+button:not(:disabled) {
+  cursor: pointer;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Side padding that every full-width section lines up to. */
+@utility gutter {
+  padding-inline: 0.75rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 3.5rem;
+  }
+
+  @media (height < 32rem) {
+    padding-inline: 1.25rem;
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 9999px;
-  border: 2px solid var(--background);
+/* Room for the computer layout, which phones held sideways have too. */
+@custom-variant wide (@media (width >= 48rem) or ((width >= 40rem) and (height < 32rem)));
+
+/* Windows too short for everything, such as a phone held sideways. */
+@custom-variant short (@media (height < 32rem));
+
+/* Cards per row: about 2 on phones, up to 6 on wide screens. */
+@utility card-width {
+  width: 44vw;
+
+  @media (width >= 40rem) {
+    width: 30vw;
+  }
+
+  @media (width >= 64rem) {
+    width: 21.5vw;
+  }
+
+  @media (width >= 80rem) {
+    width: 17.6vw;
+  }
+
+  @media (width >= 100rem) {
+    width: 15vw;
+  }
+
+  @media (width >= 40rem) and (height < 32rem) {
+    width: 22vw;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #3b82f6, #9333ea);
+@utility title-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(44%, 15rem), 1fr));
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* Hide scrollbar for IE, Edge and Firefox */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  /* IE and Edge */
+@utility scrollbar-hide {
   scrollbar-width: none;
-  /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-/* Custom Utilities */
-.text-shadow {
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+@utility text-shadow {
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
 }
 
-.text-shadow-lg {
-  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.7);
+@utility text-shadow-lg {
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* The home page's opening screen: full-height artwork that melts into the page,
+   with the first row of titles sitting on its lower edge. --merge is the height
+   of that row, plus room for the phone navigation bar. */
+:root {
+  --merge: calc(24.75vw + 10rem);
+
+  @media (width >= 40rem) {
+    --merge: calc(16.9vw + 6rem);
+  }
+
+  @media (width >= 64rem) {
+    --merge: calc(12.1vw + 6rem);
+  }
+
+  @media (width >= 80rem) {
+    --merge: calc(9.9vw + 6rem);
+  }
+
+  @media (width >= 100rem) {
+    --merge: calc(8.45vw + 6rem);
+  }
+
+  @media (width >= 40rem) and (height < 32rem) {
+    --merge: calc(12.4vw + 3.75rem);
+  }
+}
+
+.hero {
+  height: 100dvh;
+  min-height: 600px;
+
+  @media (width >= 40rem) and (height < 32rem) {
+    min-height: 20rem;
+  }
+}
+
+.hero-text {
+  bottom: calc(var(--merge) + 1.5rem);
+
+  @media (width >= 40rem) and (height < 32rem) {
+    bottom: calc(var(--merge) + 0.5rem);
+  }
+}
+
+.hero-merge {
+  margin-top: calc(var(--merge) * -1);
+}
+
+/* Crossfade when another title is featured. */
+.hero-in {
+  animation: hero-in 700ms ease-out;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fades out while scrolling down to the rows, and back in on the way up. */
+@supports (animation-timeline: scroll()) {
+  .hero-art {
+    animation: hero-away linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 75vh;
+  }
+}
+
+@keyframes hero-away {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Top 10 numerals, as tall as the poster and fading towards the bottom. */
+.rank-number {
+  font-size: calc(var(--rank-h) / 0.7);
+  font-weight: 900;
+  line-height: 0.7;
+  letter-spacing: -0.05em;
+  color: transparent;
+  background: linear-gradient(#a3a3ad, #3a3a44) text;
+  /* The fill is only painted inside the box, so the box is grown to hold the
+     whole glyph and pulled back by the same amount. */
+  padding: 0.03em 0.08em;
+  margin: -0.03em -0.08em;
+  /* Without this the font's own line box makes the row scroll vertically. */
+  overflow: clip;
+}
+
+/* Player seek bar: thin red line that thickens when pointed at. */
+.player-seek {
+  height: 1.25rem;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(
+      to right,
+      var(--color-brand) var(--progress),
+      rgb(255 255 255 / 0.35) var(--progress)
+    )
+    center / 100% 4px no-repeat;
+}
+
+.player-seek:focus-visible {
+  outline: none;
+}
+
+.player-seek:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+.player-seek:hover {
+  background-size: 100% 7px;
+}
+
+.player-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+
+.player-seek::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand);
+}
+
+.caption-text {
+  text-shadow:
+    0 0 4px #000,
+    0 2px 6px #000;
+}
+
+/* Waits a moment, so a quick load does not flash a spinner. */
+.late-spinner {
+  animation:
+    spin 1s linear infinite,
+    late 200ms 500ms ease-out backwards;
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.menu-in {
+  animation: menu-in 110ms ease-out;
+}
+
+/* The play or pause symbol that pops up and fades when toggled. */
+.player-flash {
+  translate: -50% -50%;
+  animation: player-flash 450ms ease-out forwards;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes player-flash {
+  to {
+    opacity: 0;
+    scale: 1.4;
+  }
+}
+
+/* Quick to start, then settles with a slight bounce. */
+:root {
+  --spring: linear(
+    0, 0.18 6%, 0.52 16%, 0.82 28%, 0.97 38%, 1.022 48%, 1.028 56%, 1.01 72%, 1
+  );
+}
+
+/* A hovered card's preview grows out of the card and shrinks back into it. */
+.preview-in {
+  animation:
+    preview-move 380ms var(--spring),
+    fade-in 120ms ease-out;
+}
+
+.preview-out {
+  animation: preview-away 170ms ease-in forwards;
+}
+
+/* Pausing: the shade fades in and the details rise one after another. */
+.pause-scene {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 250ms ease-out,
+    visibility 0s 250ms;
+
+  &[data-visible="true"] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 450ms ease-out;
+
+    .pause-details > * {
+      animation: rise-in 480ms var(--delay, 330ms)
+        cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    .pause-details > :nth-child(1) {
+      --delay: 80ms;
+    }
+
+    .pause-details > :nth-child(2) {
+      --delay: 130ms;
+    }
+
+    .pause-details > :nth-child(3) {
+      --delay: 180ms;
+    }
+
+    .pause-details > :nth-child(4) {
+      --delay: 230ms;
+    }
+
+    .pause-details > :nth-child(5) {
+      --delay: 280ms;
+    }
+  }
+}
+
+.tab-in {
+  animation: rise-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.preview-details > * {
+  animation: rise-in 280ms 70ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+  &:nth-child(2) {
+    animation-delay: 110ms;
+  }
+
+  &:nth-child(n + 3) {
+    animation-delay: 150ms;
+  }
+}
+
+.modal-in {
+  animation:
+    modal-in 460ms var(--spring),
+    fade-in 160ms ease-out;
+}
+
+dialog::backdrop {
+  animation: fade-in 240ms ease-out;
+}
+
+.title-modal[data-closing] {
+  .modal-in {
+    animation: modal-out 190ms ease-in forwards;
+  }
+
+  &::backdrop {
+    animation: fade-out 190ms ease-in forwards;
+  }
+}
+
+@keyframes preview-move {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+
+@keyframes preview-away {
+  60% {
+    opacity: 0.8;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--from-x), var(--from-y)) scale(var(--from-scale));
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    transform: translateY(56px) scale(0.92);
+  }
+}
+
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Animations still finish, almost at once, because the code waits for them. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .preview-in,
+  .preview-out,
+  .preview-details > *,
+  .tab-in,
+  .pause-scene .pause-details > *,
+  .modal-in,
+  .title-modal[data-closing] .modal-in,
+  .menu-in,
+  .player-flash {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+
+  .hero-art {
+    animation: none;
+  }
 }

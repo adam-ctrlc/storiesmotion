@@ -1,4 +1,5 @@
 import { applySearchRateLimit } from "@/lib/rate-limit";
+import { slimTitle } from "@/lib/catalog";
 import { fetchTitleDetails, watchmodeUrl } from "@/lib/watchmode";
 import { WATCHMODE } from "@/config";
 
@@ -52,7 +53,7 @@ export async function GET(request) {
     // (poster/backdrop/rating) for consistent cards, falling back to that
     // image_url if a details call fails.
     const searchResults = await Promise.all(
-      data.results.slice(0, 10).map((item) => fetchTitleDetails(item))
+      data.results.slice(0, 10).map((item) => fetchTitleDetails(item).then(slimTitle))
     );
 
     return Response.json({ results: searchResults });

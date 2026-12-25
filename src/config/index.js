@@ -33,6 +33,12 @@ export const API = {
   timeoutMs: 30000,
 };
 
+// Lets browsers and the CDN reuse successful catalog responses.
+export const CACHE_HEADERS = {
+  "Cache-Control":
+    "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+};
+
 // Brand
 export const SITE = {
   name: "StoriesMotion",
@@ -45,9 +51,10 @@ export const SHARE = {
     `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
 };
 
-// Streaming services shown in the watch demo modal
+// Streaming services shown in the watch demo dialog. The logos are trademarks of
+// their owners (files from Wikimedia Commons) and only point viewers there.
 export const STREAMING_SERVICES = [
-  { name: "Netflix", color: "#E50914" },
-  { name: "Disney+", color: "#0063e5" },
-  { name: "Prime Video", color: "#00A8E1" },
+  { name: "Netflix", logo: "/services/netflix.svg" },
+  { name: "Disney+", logo: "/services/disney-plus.svg" },
+  { name: "Prime Video", logo: "/services/prime-video.svg" },
 ];
