@@ -10,9 +10,9 @@
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="#0f0f13"/>
-  <g fill="none" stroke-width="13">
-    <path stroke="url(#top)" d="M50 20C47 13 40 11.5 33 11.5C23 11.5 16.5 16 16.5 23"/>
-    <path stroke="url(#bottom)" d="M14 44C17 51 24 52.5 31 52.5C41 52.5 47.5 48 47.5 41"/>
-    <path stroke="#e5202b" d="M16.5 21C16.5 34 47.5 30 47.5 43"/>
+  <g fill="none" stroke-width="11">
+    <path stroke="url(#top)" d="M44 21.5C42 16.5 37.5 13.5 32.5 13.5C26.5 13.5 21.5 17 21.5 24"/>
+    <path stroke="url(#bottom)" d="M20 42.5C22 47.5 26.5 50.5 31.5 50.5C37.5 50.5 42.5 47 42.5 40"/>
+    <path stroke="#e5202b" d="M21.5 23C21.5 34 42.5 30 42.5 41"/>
   </g>
 </svg>
